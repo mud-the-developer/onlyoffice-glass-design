@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { min-height: 100vh; padding: 18px 14px; background: Canvas; color: CanvasText; }
+h1, h2, p { margin: 0; }
+h1 { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 1.25; }
+h2 { font-size: 14px; }
+h1, h2, strong, button { font-weight: 600; }
+section { margin-top: 20px; }
+section p, #status { font-size: 13px; }
+section p { margin: 4px 0 10px; }
+.finish-picker { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; }
+.finish-picker label { font-weight: 600; }
+.finish-picker select { min-height: 34px; font: inherit; color: CanvasText; background: Canvas; border: 1px solid GrayText; border-radius: 6px; }
+.finish-picker select:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+.range-control { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.range-control input { width: 100%; min-width: 0; accent-color: GrayText; }
+.range-control output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.refraction { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.refraction input { accent-color: GrayText; }
+.hint { opacity: .85; }
+.swatch { grid-column: 1 / -1; display: grid; place-items: center; height: 44px; border-radius: 6px; background: linear-gradient(120deg, #dedede 38%, #939393 38% 48%, #c7c7c7 48% 76%, #dedede 76%); }
+.swatch span { width: 72%; height: 30px; border-radius: 7px; border: 1px solid #888; background-size: 100% 100%; }
+
+button {
+  width: 100%; min-height: 36px; padding: 7px 10px;
+  border: 1px solid; border-radius: 7px;
+  border-color: color-mix(in srgb, CanvasText 55%, Canvas);
+  background: ButtonFace;
+  background-image: linear-gradient(color-mix(in srgb, Canvas 98%, CanvasText), color-mix(in srgb, Canvas 86%, CanvasText));
+  color: CanvasText;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover:not(:disabled):not([aria-disabled="true"]) { border-color: CanvasText; }
+button:active:not(:disabled):not([aria-disabled="true"]) { background: ButtonFace; box-shadow: inset 0 1px 2px GrayText; }
+button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+button:disabled, button[aria-disabled="true"] { opacity: .65; cursor: default; }
+#status { margin-top: 20px; padding-top: 12px; border-top: 1px solid GrayText; overflow-wrap: anywhere; }
+@media (forced-colors: active) { button { background: ButtonFace; border-color: ButtonText; } }

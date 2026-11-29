@@ -1,0 +1,18 @@
+{
+  "name": "Glass Design",
+  "guid": "asc.{D129BF8F-7E3F-4937-B836-B9EED7A3C27E}",
+  "version": "1.4.0",
+  "minVersion": "10.0.0",
+  "variations": [
+    {
+      "description": "Choose silver or clear glass for slide layouts and selected shapes.",
+      "url": "index.html",
+      "icons": "icon.svg",
+      "EditorsSupport": ["slide"],
+      "type": "panel",
+      "isViewer": false,
+      "initDataType": "none",
+      "buttons": []
+    }
+  ]
+}
