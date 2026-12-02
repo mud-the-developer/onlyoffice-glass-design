@@ -11,10 +11,7 @@
     <h1><img src="icon.svg" width="24" height="24" alt="">Glass Design</h1>
     <div class="finish-picker">
       <label for="finish">Material</label>
-      <select id="finish">
-        <option value="silver">Silver</option>
-        <option value="clear">Clear Glass</option>
-      </select>
+      <select id="finish"></select>
       <label for="transparency">Transparency</label>
       <div class="range-control"><input id="transparency" type="range" min="0" max="100" step="5" value="0"><output id="transparency-value" for="transparency">0%</output></div>
       <div class="swatch" aria-hidden="true"><span id="finish-sample"></span></div>
@@ -28,18 +25,13 @@
       <h2 id="shapes-heading">Shape style</h2>
       <p id="shapes-help">Click a shape’s border, not its text. Shift-click other borders to style several shapes together.</p>
       <label class="refraction"><input type="checkbox" id="refraction"> Refract backdrop behind block</label>
-      <p class="hint">Apply once, then keep this panel open. Moving the block or its backdrop refreshes the glass after the move.</p>
+      <p class="hint">Move the block or its backdrop to refresh the glass. You can close this panel after applying.</p>
       <button id="style-shapes" type="button" aria-describedby="shapes-help" disabled>Style selected shapes</button>
     </section>
     <p id="status" role="status" aria-atomic="true">Connecting to the editor…</p>
   </main>
   <script src="../v1/plugins.js"></script>
   <script src="material.js"></script>
-  <script src="layouts.js"></script>
-  <script src="backdrop.js"></script>
-  <script src="refraction.js"></script>
-  <script src="selection.js"></script>
-  <script src="motion.js"></script>
   <script src="panel.js"></script>
 </body>
 </html>

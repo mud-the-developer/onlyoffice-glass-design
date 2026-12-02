@@ -1,11 +1,23 @@
 // Bake only the light field. The host shape supplies the silhouette, text and connectors.
 // A texture survives PDF export, unlike a gradient stroke (flattened by Desktop Editors 10).
+const glassFinishes = {
+    silver: { label: 'Silver',       transparency: 0,  scheme: 'Neutral silver',       suffix: '' },
+    clear:  { label: 'Clear Glass',  transparency: 85, scheme: 'Clear glass',          suffix: ' - Clear' },
+    liquid: { label: 'Liquid Lens',  transparency: 85, scheme: 'Sculpted liquid lens', suffix: ' - Liquid' },
+    frost:  { label: 'Frosted Satin', transparency: 40, scheme: 'Diffuse satin glass',  suffix: ' - Frost' },
+    smoke:  { label: 'Smoked Glass', transparency: 65, scheme: 'Smoked graphite glass', suffix: ' - Smoke' }
+};
+
 function glassPercent(finish, percent) {
-    if (percent == null || !Number.isFinite(Number(percent))) return finish === 'clear' ? 85 : 0;
+    if (percent == null || !Number.isFinite(Number(percent))) return glassFinishes[finish]?.transparency ?? 0;
     return Math.max(0, Math.min(100, 5 * Math.round(Number(percent) / 5)));
 }
 
 function paintGlass(ctx, finish, percent) {
+    if (finish === 'liquid' || finish === 'frost' || finish === 'smoke') {
+        paintOpticalGlass(ctx, finish, glassPercent(finish, percent));
+        return;
+    }
     const { width: w, height: h } = ctx.canvas;
     const clear = finish === 'clear';
     const body = 1 - glassPercent(finish, percent) / 100;
@@ -32,6 +44,73 @@ function paintGlass(ctx, finish, percent) {
             const gray = alpha ? (side * wallGray + (1 - side) * facePremul) / alpha : 0;
             rgba[i] = rgba[i + 1] = rgba[i + 2] = gray;
             rgba[i + 3] = alpha * 255;
+        }
+    }
+    ctx.putImageData(image, 0, 0);
+}
+
+// A smooth reflection with finite reach. Unlike Gaussian tails, these lobes
+// leave the center completely untouched, including a truly clear 100% face.
+function glassLobe(t) {
+    const k = 1 - t * t;
+    return k > 0 ? k * k : 0;
+}
+
+function paintOpticalGlass(ctx, finish, percent) {
+    const { width: w, height: h } = ctx.canvas;
+    const image = ctx.createImageData(w, h), rgba = image.data;
+    const liquid = finish === 'liquid', satin = finish === 'frost';
+    const body = 1 - percent / 100;
+    const shadeGray = liquid ? 66 : satin ? 156 : 53;
+    const wall = new Float64Array(w), glint = new Float64Array(w);
+    for (let x = 0; x < w; x++) {
+        const u = (x + .5) / w, side = Math.min(u, 1 - u);
+        if (liquid) {
+            wall[x] = (.33 + .14 * body) * glassLobe(side / .045);
+            glint[x] = glassLobe((u - .23) / .31);
+        } else if (satin) {
+            wall[x] = (.17 + .10 * body) * glassLobe(side / .105);
+            glint[x] = 1 - u;
+        } else {
+            wall[x] = (.58 + .15 * body) * glassLobe(side / .084);
+            glint[x] = glassLobe((u - .32) / .46);
+        }
+    }
+    for (let y = 0, i = 0; y < h; y++) {
+        const v = (y + .5) / h, top = v < .5, edge = Math.min(v, 1 - v);
+        let faceGray, light, flare, shade;
+        if (liquid) {
+            // A raised lip facing the light, a dark bevel and a softer inner return.
+            // The hotspot walks to the opposite end on the underside of the lens.
+            const lip = glassLobe((edge - .022) / .041);
+            faceGray = 242 - 17 * v;
+            light = (top ? .40 : .32) * lip + .22 * glassLobe((edge - .112) / .046);
+            flare = .51 * lip;
+            shade = (.23 + .10 * body) * glassLobe((edge - .066) / .038);
+        } else if (satin) {
+            // Broad feathered softbox reflection, not pixel noise or blurred slide content.
+            const bloom = glassLobe(edge / .29);
+            faceGray = 242 - 10 * v;
+            light = .32 * bloom;
+            flare = .19 * bloom;
+            shade = 0;
+        } else {
+            // A polished highlight over a much deeper, light-absorbing perimeter.
+            faceGray = 180 - 27 * v;
+            const polish = glassLobe(edge / .038);
+            light = .20 * polish;
+            flare = .36 * polish;
+            shade = (top ? .22 : .44) * glassLobe((edge - .066) / .12);
+        }
+        for (let x = 0; x < w; x++, i += 4) {
+            const reflection = light + flare * glint[top ? x : w - 1 - x];
+            const absorption = shade + (1 - shade) * wall[x];
+            const face = (1 - absorption) * (1 - reflection) * body;
+            const specular = (1 - absorption) * reflection;
+            const alpha = face + specular + absorption;
+            const gray = alpha ? (face * faceGray + specular * 255 + absorption * shadeGray) / alpha : 0;
+            rgba[i] = rgba[i + 1] = rgba[i + 2] = gray;
+            rgba[i + 3] = 255 * alpha;
         }
     }
     ctx.putImageData(image, 0, 0);
@@ -180,7 +259,7 @@ async function glassCandidate(uri) {
 }
 
 // The exact center opacity determines the nearest 5% setting for new textures.
-// Compare both finishes there; older releases had only two fixed profiles.
+// Compare every current finish there; older releases had only two fixed profiles.
 // No media name, picker state, network access or full-size reference is needed.
 async function identifyGlassFills(candidates, texture, exclude) {
     function eligible(data) {
@@ -188,7 +267,7 @@ async function identifyGlassFills(candidates, texture, exclude) {
         const center = 4 * ((glassSigHeight / 2) * glassSigWidth + glassSigWidth / 2) + 3;
         const percent = glassPercent('silver', (1 - data[center] / 255) * 100);
         let best = Infinity, matchedFinish;
-        for (const finish of ['silver', 'clear']) {
+        for (const finish of Object.keys(glassFinishes)) {
             const error = glassError(data, glassReference(finish, percent), true);
             if (error < best) { best = error; matchedFinish = finish; }
         }

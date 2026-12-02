@@ -8,10 +8,10 @@ function installGlassLayouts() {
         var width = deck.GetWidth(), height = deck.GetHeight();
         if (!(width > 0 && height > 0)) return "The presentation has no usable slide size.";
         var names = ["System Architecture", "Technology Comparison", "Field Results"];
-        var clear = Asc.scope.glassFinish === "clear";
-        if (clear) names = names.map(function (name) { return name + " - Clear"; });
+        var suffix = Asc.scope.glassSuffix;
+        if (suffix) names = names.map(function (name) { return name + suffix; });
         var master = null, masterCount = deck.GetMastersCount();
-        var colorName = clear ? "Clear glass" : "Neutral silver", fontName = "Glass Sans";
+        var colorName = Asc.scope.glassScheme, fontName = "Glass Sans";
         // These scheme names also identify the original Glass Design presentation template.
         for (var m = 0; m < masterCount; m++) {
             var candidate = deck.GetMaster(m), theme = candidate.GetTheme();
@@ -167,7 +167,7 @@ function installGlassLayouts() {
             master = ensure(Api.CreateMaster(), "The presentation has no usable theme.");
             var palette = Api.CreateThemeColorScheme([187, 136, 221, 102, 170, 119, 36, 80, 90, 66, 255, 245].map(gray), colorName);
             var face = Api.CreateThemeFontScheme("Arial", "NanumBarunGothic", "Arial", "Arial", "NanumBarunGothic", "Arial", fontName);
-            ensure(Api.CreateTheme(clear ? "Glass Design - Clear" : "Glass Design", master, palette, master.GetTheme().GetFormatScheme(), face), "Could not create the Glass Design theme.");
+            ensure(Api.CreateTheme("Glass Design" + suffix, master, palette, master.GetTheme().GetFormatScheme(), face), "Could not create the Glass Design theme.");
             ensure(master.SetBackground(solid(245)), "Could not set the master background.");
             target = master;
             index = 0;

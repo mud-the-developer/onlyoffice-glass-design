@@ -3,7 +3,7 @@ function glassFillCandidates() {
     var selection = Api.GetSelection(), candidates = [], shapes = [];
     if (Asc.scope.glassTarget === 'layouts') {
         var deck = Api.GetPresentation();
-        var scheme = Asc.scope.glassFinish === 'clear' ? 'Clear glass' : 'Neutral silver';
+        var scheme = Asc.scope.glassScheme;
         for (var m = 0; m < deck.GetMastersCount(); m++) {
             var master = deck.GetMaster(m), theme = master.GetTheme();
             if (!theme || theme.GetColorScheme().GetSchemeName() !== scheme ||
@@ -50,19 +50,19 @@ function styleGlassSelection() {
         var line = shape.GetLine();
         var dash = (line && line.GetDashType()) || 'solid';
         var block = preset === 'rect' || preset === 'roundRect';
-        var clear = Asc.scope.glassFinish === 'clear';
-        var surface = block || clear ? Api.CreateBlipFill(Asc.scope.glassTexture, 'stretch') :
+        var silver = Asc.scope.glassFinish === 'silver';
+        var surface = block || !silver ? Api.CreateBlipFill(Asc.scope.glassTexture, 'stretch') :
             Api.CreateLinearGradientFill([
                 stop(255, 0), stop(249, 7000), stop(235, 43000), stop(220, 89000), stop(248, 100000)
             ], 90 * 60000);
-        if (!block && !clear) surface.SetTransparent(transmission);
+        if (!block && silver) surface.SetTransparent(transmission);
         shape.SetFill(surface);
         var edge = block ? 128 : 96;
         var outline = Api.CreateSolidFill(Api.RGB(edge, edge, edge));
         outline.SetTransparent(.72 * transmission);
         shape.SetLine(Api.CreateStroke(block ? 8500 : 12700, outline, dash));
         // A transparent pane may sit on a dark photograph. Retain the author's ink.
-        if (!clear && transmission < .5 && shape.HasTextContent()) shape.GetTextRange().SetColor(Api.RGB(36, 36, 36));
+        if (silver && transmission < .5 && shape.HasTextContent()) shape.GetTextRange().SetColor(Api.RGB(36, 36, 36));
         count++;
     }
     return count ? 'Styled ' + count + (count === 1 ? ' shape.' : ' shapes.') : 'Select a filled shape, not a picture, group or connector.';
