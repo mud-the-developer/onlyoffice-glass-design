@@ -210,9 +210,19 @@ function glassBackdrop() {
     }
     try {
         selection = Api.GetSelection();
-        var selected = selection.GetType() === 'shapes' ? selection.GetShapes() : [];
-        if (selected.length !== 1) stop(pick);
-        var shape = selected[0];
+        var follow = typeof Asc !== 'undefined' && Asc.scope && Asc.scope.glassFollowId;
+        var shape;
+        if (follow != null) {
+            var current = Api.GetPresentation().GetCurrentSlide();
+            var objects = current ? current.GetAllDrawings() : [];
+            for (var k = 0; k < objects.length; k++)
+                if (objects[k].GetInternalId() === follow) { shape = objects[k]; break; }
+            if (!shape) stop(pick);
+        } else {
+            var selected = selection.GetType() === 'shapes' ? selection.GetShapes() : [];
+            if (selected.length !== 1) stop(pick);
+            shape = selected[0];
+        }
         if (shape.GetClassType() !== 'shape' || shape.GetPlaceholder()) stop(pick);
         slide = shape.GetParentSlide();
         var geo = shape.GetGeometry(), preset = geo && geo.GetPreset();

@@ -21,7 +21,7 @@ An offline presentation add-on for ONLYOFFICE Desktop Editors 10. Apply silver o
 
 The add-on reads supported objects behind the pane in stacking order: plain rectangles, rounded rectangles, ellipses, straight lines and supported straight connectors, and embedded PNG/JPEG pictures. Use a known opaque base. If an intersecting object cannot be represented faithfully, the add-on reports a limitation rather than changing the backdrop or inventing missing pixels. Text, groups, charts, complex paths, and picture effects are not general-purpose refraction sources.
 
-Refraction is **static**, not a live PowerPoint shader. Reapply it after moving or resizing the pane or editing the backdrop. The correction is stored in the shape fill when you save. Recipients do not need the add-on to view it.
+After applying refraction, leave the panel open. When you finish moving or resizing the pane or moving a drawing behind it, the add-on recalculates the fill on the active slide without selecting or flattening any object. If the new backdrop cannot be sampled, the pane switches to plain glass until a supported move is made. Apply the style again after changing backdrop colors, or to resume tracking after closing and reopening the panel or document. The last rendered correction stays in the saved shape fill: recipients can view it without the add-on, but it is not a live PowerPoint shader.
 
 ## Install from this checkout on macOS
 
