@@ -1,0 +1,7 @@
+Glass Design for ONLYOFFICE Slides
+
+The MIT License in LICENSE covers the original plug-in code and instructions.
+The icon (icon.svg) and repository previews (glass-design-set.png and preview.png)
+are for reference and may be redistributed unchanged with the tool. No separate
+reuse of that artwork is granted. This does not restrict slides you create with
+the plug-in. Third-party software and trademarks retain their owners' terms.

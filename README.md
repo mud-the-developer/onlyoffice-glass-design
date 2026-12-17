@@ -37,3 +37,7 @@ cp glass-addon/* "$destination/"
 The add-on uses the editor's local `v1/plugins.js` bootstrap. Do not modify the signed application bundle. To build an installable archive, zip the **contents** of `glass-addon/` at the archive root, including `config.json`. See [ONLYOFFICE's desktop plugin installation guide](https://api.onlyoffice.com/docs/plugins/development-workflow/installing-and-testing/desktop-editors-installation).
 
 This is an independent add-on, not an official ONLYOFFICE product.
+
+## License
+
+The original plug-in code and instructions are under the [MIT License](LICENSE). Keep `LICENSE` and `ARTWORK.txt` in the plug-in archive. The icon (`glass-addon/icon.svg`) and the preview images (`glass-design-set.png`, `preview.png`) may be viewed for reference and redistributed unchanged with the tool. They are not licensed for separate reuse. This does not restrict slides you create with the plug-in. Third-party software and trademarks remain subject to their owners' terms.
